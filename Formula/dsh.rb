@@ -3,12 +3,12 @@ require "json"
 class Dsh < Formula
   desc "Agent-harness CLI (no-telemetry fork)"
   homepage "https://github.com/nentor/deepseek-harness-no-telemetry"
-  url "https://github.com/nentor/deepseek-harness-no-telemetry/archive/refs/tags/dsh-v0.2.2-rc.5.tar.gz"
-  version "0.2.2-rc.5-no-telemetry"
-  sha256 "3d15a392f81e7c1d8266aff3b36ed31d0988178b34e7e9d2a06b684eb868e135"
+  url "https://github.com/nentor/deepseek-harness-no-telemetry/archive/refs/tags/dsh-v0.2.3-alpha.2.tar.gz"
+  version "0.2.3-alpha.2-no-telemetry"
+  sha256 "dee9f9d880f56f9b9a8d3ade7f6c9f7fae409bae461a35bdf9ffbcd518617e7a"
   license "MIT"
   bottle do
-    root_url "https://github.com/nentor/deepseek-harness-no-telemetry/releases/download/dsh-v0.2.2-rc.5"
+    root_url "https://github.com/nentor/deepseek-harness-no-telemetry/releases/download/dsh-v0.2.3-alpha.2"
   end
   depends_on "cmake" => :build
   depends_on "pnpm" => :build
@@ -18,7 +18,7 @@ class Dsh < Formula
 
   def install
     # Tag tarballs carry no .git metadata; the build accepts the commit explicitly.
-    ENV["DSH_CLIENT_COMMIT_HASH"] = "1c88457"
+    ENV["DSH_CLIENT_COMMIT_HASH"] = "e150563"
     system "pnpm", "install", "--frozen-lockfile"
     system "pnpm", "run", "build:official"
     # Pack the workspace and install from local tarballs exactly like CI
@@ -89,6 +89,13 @@ class Dsh < Formula
         rm_r path if File.directory?(path)
       end
     end
+    # LibreOffice Kit ships its native editor addon as an MH_DYLIB whose
+    # install name has no header padding, so Homebrew cannot rewrite it
+    # during relocation (MachO::HeaderPadError). The standalone CLI loads
+    # only the converter entry; the Desktop app owns the native editor.
+    Dir.glob(libexec/"node_modules/**/@deepseek-ai/libreoffice-kit/frame-forwarding").each do |path|
+      rm_r path if File.directory?(path)
+    end
     (bin/"dsh").write <<~EOS
       #!/bin/sh
       # Standalone dsh on plain node (Desktop ships its own Electron-based launcher).
@@ -98,6 +105,6 @@ class Dsh < Formula
   end
 
   test do
-    assert_match "0.2.2-rc.5", shell_output("#{bin}/dsh --version")
+    assert_match "0.2.3-alpha.2", shell_output("#{bin}/dsh --version")
   end
 end

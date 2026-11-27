@@ -8,5 +8,5 @@ cask "deepseek-harness" do
   homepage "https://github.com/nentor/deepseek-harness-no-telemetry"
   app "DeepSeek Harness.app"
   binary "#{appdir}/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh", target: "dsh"
-  caveats "Unsigned build: clear quarantine before first launch: xattr -dr com.apple.quarantine /Applications/Deep Seek Harness.app"
+  caveats "Unsigned build: clear quarantine before first launch: xattr -dr com.apple.quarantine /Applications/DeepSeek Harness.app"
 end

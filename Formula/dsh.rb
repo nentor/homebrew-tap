@@ -3,14 +3,12 @@ require "json"
 class Dsh < Formula
   desc "Agent-harness CLI (no-telemetry fork)"
   homepage "https://github.com/nentor/deepseek-harness-no-telemetry"
-  url "https://github.com/nentor/deepseek-harness-no-telemetry/archive/refs/tags/dsh-v0.2.3-alpha.2.tar.gz"
-  version "0.2.3-alpha.2-no-telemetry"
-  sha256 "dee9f9d880f56f9b9a8d3ade7f6c9f7fae409bae461a35bdf9ffbcd518617e7a"
+  url "https://github.com/nentor/deepseek-harness-no-telemetry/archive/refs/tags/dsh-v0.2.3-alpha.4.tar.gz"
+  version "0.2.3-alpha.4-no-telemetry"
+  sha256 "e2bb9f0548966cfe1c9e939e802ca32aa60a5346d8c1e01e2ebed0e5cd218f62"
   license "MIT"
   bottle do
-    root_url "https://github.com/nentor/deepseek-harness-no-telemetry/releases/download/dsh-v0.2.3-alpha.2"
-    rebuild 1
-    sha256 arm64_sequoia: "52cbef66b8a70a5882f76b6280f73c442486303892dbe184d7c10698c4160ebc"
+    root_url "https://github.com/nentor/deepseek-harness-no-telemetry/releases/download/dsh-v0.2.3-alpha.4"
   end
   depends_on "cmake" => :build
   depends_on "pnpm" => :build
@@ -20,7 +18,7 @@ class Dsh < Formula
 
   def install
     # Tag tarballs carry no .git metadata; the build accepts the commit explicitly.
-    ENV["DSH_CLIENT_COMMIT_HASH"] = "e150563"
+    ENV["DSH_CLIENT_COMMIT_HASH"] = "2117fc5"
     system "pnpm", "install", "--frozen-lockfile"
     system "pnpm", "run", "build:official"
     # Pack the workspace and install from local tarballs exactly like CI
@@ -76,17 +74,18 @@ class Dsh < Formula
     # optionals (e.g. koffi) must install.
     system "npm", "install", "--prefix=#{libexec}", "--cache=#{buildpath}/.npm-cache",
                     "--no-audit", "--no-fund", "--package-lock=false"
-    # Drop bundled foreign-arch macOS prebuilds (e.g. node-pty, pi-tui ship
-    # per-arch directories; Homebrew rejects non-native binaries in the
-    # prefix). The loader selects by platform and arch, so a foreign-arch
-    # directory can never be used on this host.
-    foreign =
-      if OS.mac?
-        [Hardware::CPU.arm? ? "darwin-x64" : "darwin-arm64"]
-      else
-        %w[darwin-x64 darwin-arm64]
-      end
-    foreign.each do |dir_name|
+    # Drop every non-host prebuild directory (node-pty, pi-tui, and
+    # others ship linux/win32 and the other macOS arch; Homebrew also
+    # tries to ad-hoc sign their ELF/PE .node files during bottling).
+    # The loader selects by platform and arch, so a non-host directory
+    # can never be used here.
+    host = if OS.mac?
+      Hardware::CPU.arm? ? "darwin-arm64" : "darwin-x64"
+    else
+      Hardware::CPU.arm? ? "linux-arm64" : "linux-x64"
+    end
+    %w[darwin-arm64 darwin-x64 linux-arm64 linux-x64 win32-arm64 win32-x64].each do |dir_name|
+      next if dir_name == host
       Dir.glob(libexec/"node_modules/**/#{dir_name}").each do |path|
         rm_r path if File.directory?(path)
       end
@@ -107,6 +106,6 @@ class Dsh < Formula
   end
 
   test do
-    assert_match "0.2.3-alpha.2", shell_output("#{bin}/dsh --version")
+    assert_match "0.2.3-alpha.4", shell_output("#{bin}/dsh --version")
   end
 end

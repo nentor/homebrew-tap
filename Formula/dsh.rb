@@ -3,14 +3,12 @@ require "json"
 class Dsh < Formula
   desc "Agent-harness CLI (no-telemetry fork)"
   homepage "https://github.com/nentor/deepseek-harness-no-telemetry"
-  url "https://github.com/nentor/deepseek-harness-no-telemetry/archive/refs/tags/dsh-v0.2.3-alpha.4.tar.gz"
-  version "0.2.3-alpha.4-no-telemetry"
-  sha256 "e2bb9f0548966cfe1c9e939e802ca32aa60a5346d8c1e01e2ebed0e5cd218f62"
+  url "https://github.com/nentor/deepseek-harness-no-telemetry/archive/refs/tags/dsh-v0.3.0-rc.1.tar.gz"
+  version "0.3.0-rc.1-no-telemetry"
+  sha256 "77cfb335c8eb72c8ef94ee4f13669d3fa35916341ac5d844624a2a961add068b"
   license "MIT"
   bottle do
-    root_url "https://github.com/nentor/deepseek-harness-no-telemetry/releases/download/dsh-v0.2.3-alpha.4"
-    rebuild 1
-    sha256 arm64_sequoia: "5db0fddffe1c27e5e5795095f253d18e5c611a22ad61a1543f335a876844e672"
+    root_url "https://github.com/nentor/deepseek-harness-no-telemetry/releases/download/dsh-v0.3.0-rc.1"
   end
   depends_on "cmake" => :build
   depends_on "pnpm" => :build
@@ -20,7 +18,7 @@ class Dsh < Formula
 
   def install
     # Tag tarballs carry no .git metadata; the build accepts the commit explicitly.
-    ENV["DSH_CLIENT_COMMIT_HASH"] = "2117fc5"
+    ENV["DSH_CLIENT_COMMIT_HASH"] = "0dc9056"
     system "pnpm", "install", "--frozen-lockfile"
     system "pnpm", "run", "build:official"
     # Pack the workspace and install from local tarballs exactly like CI
@@ -108,6 +106,6 @@ class Dsh < Formula
   end
 
   test do
-    assert_match "0.2.3-alpha.4", shell_output("#{bin}/dsh --version")
+    assert_match "0.3.0-rc.1", shell_output("#{bin}/dsh --version")
   end
 end

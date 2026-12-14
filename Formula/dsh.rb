@@ -20,6 +20,10 @@ class Dsh < Formula
     # Tag tarballs carry no .git metadata; the build accepts the commit explicitly.
     ENV["DSH_CLIENT_COMMIT_HASH"] = "0dc9056"
     system "pnpm", "install", "--frozen-lockfile"
+    # SwiftPM sandboxes its subprocesses with sandbox-exec, which macOS refuses
+    # inside the Homebrew build sandbox. inreplace fails when the call changes.
+    inreplace "packages/experimental/cua-animations/native/build.mjs",
+      "'swift', 'build', ", "'swift', 'build', '--disable-sandbox', "
     system "pnpm", "run", "build:official"
     # Pack the workspace and install from local tarballs exactly like CI
     # packed-install verification: every workspace dependency resolves from a

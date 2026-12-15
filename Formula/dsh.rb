@@ -3,12 +3,12 @@ require "json"
 class Dsh < Formula
   desc "Agent-harness CLI (no-telemetry fork)"
   homepage "https://github.com/nentor/deepseek-harness-no-telemetry"
-  url "https://github.com/nentor/deepseek-harness-no-telemetry/archive/refs/tags/dsh-v0.3.0-rc.1.tar.gz"
-  version "0.3.0-rc.1-no-telemetry"
-  sha256 "77cfb335c8eb72c8ef94ee4f13669d3fa35916341ac5d844624a2a961add068b"
+  url "https://github.com/nentor/deepseek-harness-no-telemetry/archive/refs/tags/dsh-v0.3.0-rc.2.tar.gz"
+  version "0.3.0-rc.2-no-telemetry"
+  sha256 "17827d732e879a999221443c776d740af345b3664ea032c09176de697a214f56"
   license "MIT"
   bottle do
-    root_url "https://github.com/nentor/deepseek-harness-no-telemetry/releases/download/dsh-v0.3.0-rc.1"
+    root_url "https://github.com/nentor/deepseek-harness-no-telemetry/releases/download/dsh-v0.3.0-rc.2"
   end
   depends_on "cmake" => :build
   depends_on "pnpm" => :build
@@ -18,11 +18,13 @@ class Dsh < Formula
 
   def install
     # Tag tarballs carry no .git metadata; the build accepts the commit explicitly.
-    ENV["DSH_CLIENT_COMMIT_HASH"] = "0dc9056"
+    ENV["DSH_CLIENT_COMMIT_HASH"] = "19aacfe"
     system "pnpm", "install", "--frozen-lockfile"
     # SwiftPM sandboxes its subprocesses with sandbox-exec, which macOS refuses
     # inside the Homebrew build sandbox. inreplace fails when the call changes.
-    inreplace "packages/experimental/cua-animations/native/build.mjs",
+    animator = Dir["packages/*/cua-animations/native/build.mjs"]
+    raise "expected one cua-animations build script, found #{animator.length}" if animator.length != 1
+    inreplace animator.first,
       "'swift', 'build', ", "'swift', 'build', '--disable-sandbox', "
     system "pnpm", "run", "build:official"
     # Pack the workspace and install from local tarballs exactly like CI
@@ -110,6 +112,6 @@ class Dsh < Formula
   end
 
   test do
-    assert_match "0.3.0-rc.1", shell_output("#{bin}/dsh --version")
+    assert_match "0.3.0-rc.2", shell_output("#{bin}/dsh --version")
   end
 end

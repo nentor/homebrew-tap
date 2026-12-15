@@ -1,8 +1,8 @@
 cask "deepseek-harness" do
   arch arm: "arm64", intel: "x64"
-  version "0.3.0-rc.1-no-telemetry"
-  sha256 arm: "40069cb529b5adb283827babc1c4794af6062bcdfb815f9c47261dd743e7cd10", intel: "fa716d5b2073b9aa5e296b1d79f5626d9196481993ad5c7b964d13003df5ee42"
-  url "https://github.com/nentor/deepseek-harness-no-telemetry/releases/download/dsh-v0.3.0-rc.1/deepseek-harness-0.3.0-rc.1-mac-#{arch}-unsigned.dmg"
+  version "0.3.0-rc.2-no-telemetry"
+  sha256 arm: "7ea96dd7263c0bc0caa47adb1b3e664167eeada19527f94d0e14a24dddc8ef13", intel: "33ca8af3f2f6040cc7d0470f9d37e19a7e961090bbc4470780a02aaa064f302c"
+  url "https://github.com/nentor/deepseek-harness-no-telemetry/releases/download/dsh-v0.3.0-rc.2/deepseek-harness-0.3.0-rc.2-mac-#{arch}-unsigned.dmg"
   name "DeepSeek Harness (no telemetry)"
   desc "DeepSeek agent-harness desktop, forked with outbound telemetry removed"
   homepage "https://github.com/nentor/deepseek-harness-no-telemetry"

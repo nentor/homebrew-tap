@@ -8,5 +8,18 @@ cask "deepseek-harness" do
   homepage "https://github.com/nentor/deepseek-harness-no-telemetry"
   app "DeepSeek Harness.app"
   binary "#{appdir}/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh", target: "dsh"
-  caveats "Unsigned build: clear quarantine before first launch: xattr -dr com.apple.quarantine /Applications/DeepSeek Harness.app"
+  postflight_steps do
+    run "/usr/bin/xattr",
+        args:           ["-dr", "com.apple.quarantine", "{{appdir}}/DeepSeek Harness.app"],
+        writable_paths: ["DeepSeek Harness.app"],
+        writable_base:  :appdir
+    run "/usr/bin/xattr",
+        args:           ["-dr", "com.apple.quarantine",
+                         "/Users/{{user}}/Library/Application Support/DeepSeek Harness/Computer Use"],
+        writable_paths: ["Library/Application Support/DeepSeek Harness/Computer Use"],
+        writable_base:  :home,
+        must_succeed:   false,
+        print_stderr:   false
+  end
+  caveats "Unsigned build: this cask clears the quarantine flag after install. If macOS still blocks the app or DSH Computer Use, run: xattr -dr com.apple.quarantine \"/Applications/DeepSeek Harness.app\" \"$HOME/Library/Application Support/DeepSeek Harness/Computer Use\""
 end

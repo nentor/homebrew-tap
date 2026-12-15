@@ -9,6 +9,8 @@ class Dsh < Formula
   license "MIT"
   bottle do
     root_url "https://github.com/nentor/deepseek-harness-no-telemetry/releases/download/dsh-v0.3.0-rc.2"
+    rebuild 1
+    sha256 arm64_sequoia: "023e951280c1aa259db848720f9af2983f5353a8dbd346c7fa3ff349d6f94f95"
   end
   depends_on "cmake" => :build
   depends_on "pnpm" => :build

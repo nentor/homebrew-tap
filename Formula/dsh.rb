@@ -3,14 +3,12 @@ require "json"
 class Dsh < Formula
   desc "Agent-harness CLI (no-telemetry fork)"
   homepage "https://github.com/nentor/deepseek-harness-no-telemetry"
-  url "https://github.com/nentor/deepseek-harness-no-telemetry/archive/refs/tags/dsh-v0.3.0-rc.4.tar.gz"
-  version "0.3.0-rc.4-no-telemetry"
-  sha256 "d2cc9e9a09cfd143648fdb7201e80cfb8f1886071d6ee69867e3e87f0bb5dfc9"
+  url "https://github.com/nentor/deepseek-harness-no-telemetry/archive/refs/tags/dsh-v0.4.0-alpha.1.tar.gz"
+  version "0.4.0-alpha.1-no-telemetry"
+  sha256 "e40de2355c2b3eba31fbf52d129b21989998cfcfdea16b4e02eb7c3420c32155"
   license "MIT"
   bottle do
-    root_url "https://github.com/nentor/deepseek-harness-no-telemetry/releases/download/dsh-v0.3.0-rc.4"
-    rebuild 1
-    sha256 arm64_sequoia: "e932d295b44fec4e14ed7a28c6cd0b5cc87a27b24b0aa669e1b9834a49dd6c2e"
+    root_url "https://github.com/nentor/deepseek-harness-no-telemetry/releases/download/dsh-v0.4.0-alpha.1"
   end
   depends_on "cmake" => :build
   depends_on "pnpm" => :build
@@ -20,7 +18,7 @@ class Dsh < Formula
 
   def install
     # Tag tarballs carry no .git metadata; the build accepts the commit explicitly.
-    ENV["DSH_CLIENT_COMMIT_HASH"] = "5fe7535"
+    ENV["DSH_CLIENT_COMMIT_HASH"] = "ab4a842"
     system "pnpm", "install", "--frozen-lockfile"
     # SwiftPM sandboxes its subprocesses with sandbox-exec, which macOS refuses
     # inside the Homebrew build sandbox. inreplace fails when the call changes.
@@ -114,6 +112,6 @@ class Dsh < Formula
   end
 
   test do
-    assert_match "0.3.0-rc.4", shell_output("#{bin}/dsh --version")
+    assert_match "0.4.0-alpha.1", shell_output("#{bin}/dsh --version")
   end
 end
